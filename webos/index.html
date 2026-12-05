@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TOTI WORLD</title>
+<style>html,body{margin:0;height:100%;background:#ffe3ef;font-family:sans-serif}
+#m{position:absolute;top:45%;left:0;right:0;text-align:center;font-size:48px;color:#8f5fb3}</style></head>
+<body><div id="m">عالم توتي<br>TOTI WORLD</div>
+<script src="config.js"></script>
+<script>
+/* Launcher for the LG webOS package.
+ * Online + a hosted address set  -> open the hosted copy (this is how automatic updates reach the TV).
+ * Offline, unreachable or no address -> open the copy bundled inside this package (app/index.html). */
+(function () {
+  var hosted = window.TALIA_HOSTED_URL || '';
+  var done = false;
+  function local() { if (done) return; done = true; location.replace('app/index.html'); }
+  function remote() { if (done) return; done = true; location.replace(hosted); }
+  if (!hosted) { local(); return; }
+  var t = setTimeout(local, 5000);
+  try {
+    var x = new XMLHttpRequest();
+    x.open('GET', hosted + 'version.json?t=' + Date.now(), true);
+    x.timeout = 4500;
+    x.onload = function () { clearTimeout(t); if (x.status === 200) remote(); else local(); };
+    x.onerror = x.ontimeout = function () { clearTimeout(t); local(); };
+    x.send();
+  } catch (e) { local(); }
+})();
+</script></body></html>

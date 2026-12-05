@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تسجيل أصوات عالم توتي</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#fff6fa;color:#4b3a57;margin:0;padding:16px;max-width:760px;margin:auto}
+h1{font-size:1.4rem}.note{background:#fff;border-radius:12px;padding:10px 14px;margin:10px 0;line-height:1.7}
+.row{background:#fff;border-radius:14px;padding:10px 14px;margin:8px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap;box-shadow:0 2px 0 #f0d5e3}
+.row.done{opacity:.55}.txt{flex:1;font-size:1.4rem;min-width:200px}.k{font-size:.7rem;color:#999;direction:ltr}
+button{font-size:1rem;border:0;border-radius:999px;padding:8px 16px;background:#ff8fb8;color:#fff;cursor:pointer}
+button.alt{background:#8f7be0}button:disabled{background:#ccc}select{font-size:1rem;padding:6px}
+</style></head><body>
+<h1>🎙️ تسجيل أصوات عالم توتي</h1>
+<div class="note">اضغطي «سجّلي» وانطقي الجملة بصوت هادئ وواضح، ثم «سمعي» للمراجعة، ثم «احفظي». الملفات تُحفظ مباشرة في مجلد audio ولا تُرسل لأي مكان. هذه الأداة للأهل فقط وليست جزءًا من تطبيق الطفلة.</div>
+<label>نبرة الصوت: <select id="pt"><option value="1">طبيعي</option><option value="1.12">أخف قليلًا</option><option value="1.26">طفولية</option></select></label>
+<label>اللغة: <select id="f"><option value="all">الكل</option><option value="ar" selected>العربية</option><option value="en">English</option></select></label>
+<label> <input type="checkbox" id="todo" checked> غير المسجَّل فقط</label>
+<div id="list"></div>
+<script>
+var clips=[],cur=null,rec=null,chunks=[],stream=null,blobs={};
+function wav(buf,rate){var d=buf.getChannelData(0),n=d.length,o=new DataView(new ArrayBuffer(44+n*2));
+ function s(p,t){for(var i=0;i<t.length;i++)o.setUint8(p+i,t.charCodeAt(i))}
+ s(0,'RIFF');o.setUint32(4,36+n*2,true);s(8,'WAVEfmt ');o.setUint32(16,16,true);o.setUint16(20,1,true);o.setUint16(22,1,true);o.setUint32(24,rate,true);o.setUint32(28,rate*2,true);o.setUint16(32,2,true);o.setUint16(34,16,true);s(36,'data');o.setUint32(40,n*2,true);
+ var peak=0;for(var i=0;i<n;i++)peak=Math.max(peak,Math.abs(d[i]));var g=peak>0.01?Math.min(4,0.9/peak):1;
+ for(i=0;i<n;i++){var v=Math.max(-1,Math.min(1,d[i]*g));o.setInt16(44+i*2,v*32767,true)}return new Blob([o],{type:'audio/wav'})}
+function toWav(blob){return blob.arrayBuffer().then(function(ab){var C=new (window.AudioContext||window.webkitAudioContext)();return C.decodeAudioData(ab).then(function(b){
+ var R=24000,off=new OfflineAudioContext(1,Math.ceil(b.duration/(parseFloat(document.getElementById('pt').value)||1)*R),R),src=off.createBufferSource();var pr=parseFloat(document.getElementById('pt').value)||1;src.buffer=b;src.playbackRate.value=pr;src.connect(off.destination);src.start();return off.startRendering()}).then(function(r){return wav(r,R)})})}
+function draw(){var f=document.getElementById('f').value,t=document.getElementById('todo').checked,L=document.getElementById('list');L.innerHTML='';
+ clips.filter(function(c){return(f=='all'||c.lang==f)&&!(t&&c.done)}).slice(0,60).forEach(function(c){
+  var r=document.createElement('div');r.className='row'+(c.done?' done':'');
+  r.innerHTML='<div class="txt" lang="'+c.lang+'" dir="'+(c.lang=='ar'?'rtl':'ltr')+'">'+c.text+'<div class="k">'+c.key+'</div></div>';
+  var b1=btn('● سجّلي',function(){start(c,b1,b2,b3)}),b2=btn('▶ سمعي',function(){new Audio(URL.createObjectURL(blobs[c.key])).play()},1),b3=btn('💾 احفظي',function(){save(c,b3,r)},1);
+  b2.disabled=b3.disabled=!blobs[c.key];r.appendChild(b1);r.appendChild(b2);r.appendChild(b3);L.appendChild(r)})}
+function btn(t,fn,alt){var b=document.createElement('button');b.textContent=t;if(alt)b.className='alt';b.onclick=fn;return b}
+function start(c,b1,b2,b3){if(rec&&rec.state=='recording'){rec.stop();return}
+ navigator.mediaDevices.getUserMedia({audio:true}).then(function(s){stream=s;chunks=[];rec=new MediaRecorder(s);rec.ondataavailable=function(e){chunks.push(e.data)};
+  rec.onstop=function(){stream.getTracks().forEach(function(t){t.stop()});toWav(new Blob(chunks)).then(function(w){blobs[c.key]=w;b1.textContent='● سجّلي';b2.disabled=b3.disabled=false})};
+  rec.start();b1.textContent='■ إيقاف'}).catch(function(){alert('لا يوجد ميكروفون أو لم يتم السماح به')})}
+function save(c,b,r){b.disabled=true;fetch('/save?key='+encodeURIComponent(c.key),{method:'POST',body:blobs[c.key]}).then(function(x){if(x.ok){c.done=true;r.classList.add('done');b.textContent='✔ تم'}else b.disabled=false})}
+fetch('/clips').then(function(r){return r.json()}).then(function(j){clips=j;draw()});
+document.getElementById('f').onchange=document.getElementById('todo').onchange=draw;
+</script></body></html>

@@ -1,0 +1,17 @@
+{
+  "name": "talia-world",
+  "version": "0.3.0",
+  "description": "TOTI WORLD – عالم توتي: bilingual (Arabic/English) educational web app for a toddler. No dependencies, no build step.",
+  "private": true,
+  "scripts": {
+    "start": "node tools/serve.js",
+    "check": "node tools/check.js",
+    "audio:checklist": "node tools/audio-checklist.js",
+    "audio:manifest": "node tools/make-manifest.js",
+    "release": "node tools/release.js",
+    "webos": "node tools/package-webos.js",
+    "record": "node tools/record-server.js",
+    "test": "node tools/check.js && node tools/smoke-test.js"
+  },
+  "devDependencies": { "playwright": "^1.40.0" }
+}
