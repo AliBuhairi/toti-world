@@ -13,7 +13,7 @@ jobs:
       - name: Unzip and commit
         run: |
           f=$(ls *-site.zip | head -1)
-          unzip -o "$f"
+          unzip -o "$f" -x ".github/*"
           git rm -q "$f"
           git config user.name 'github-actions'
           git config user.email 'actions@users.noreply.github.com'
