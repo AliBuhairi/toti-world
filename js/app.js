@@ -30,6 +30,7 @@
     T.router.init();
     T.timekeeper.start();
     T.router.go('home');
+    if (window.TOTI_BOOT) window.TOTI_BOOT();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
