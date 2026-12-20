@@ -72,7 +72,12 @@ const ok = (c, m) => { if (!c) { failures++; console.log('  FAIL: ' + m); } else
   ok((await p.$$('.lbtn')).length === 28, 'Arabic grid has 28 letters');
   await p.click('.lbtn:nth-child(6)'); await p.waitForTimeout(400);
   ok((await p.$eval('.big-letter', e => e.textContent)) === 'ح', 'letter 6 is ح');
-  ok(await p.$('.ph-badge') !== null, 'placeholder-voice badge shown (no recordings)');
+  // The placeholder/silent markers must match reality: with recordings the card's speaker
+  // plays real audio and shows no placeholder tag.
+  const rec = await p.evaluate(() => Object.keys(window.TALIA_AUDIO || {}).length);
+  const badge = await p.$('.ph-badge') !== null;
+  const silent = await p.$('.btn.speaker.silent') !== null;
+  ok(rec > 0 ? (!badge && !silent) : (badge && silent), 'speaker marker matches recordings (' + rec + ' recordings, badge ' + badge + ', silent ' + silent + ')');
   await snap(p, 'tv-arabic-card');
   await p.click('.back-btn'); await p.click('.back-btn'); await p.waitForTimeout(250);
 

@@ -11,6 +11,14 @@
   var voices = [];
   var token = 0;
   var curAudio = null;
+  /* webOS TV gives an app ONE media element: a second <audio> that starts loading
+     silently pauses the one that is playing. So this app owns exactly one element
+     for its whole life and only ever changes its src. */
+  var player = null;
+  function getPlayer() {
+    if (!player) { try { player = new window.Audio(); player.preload = 'auto'; } catch (e) { player = null; } }
+    return player;
+  }
 
   function loadVoices() { if (ttsOK) { try { voices = window.speechSynthesis.getVoices() || []; } catch (e) { voices = []; } } }
   loadVoices();
@@ -76,7 +84,11 @@
       var file = spec.key && manifest[spec.key];
       if (file) {
         try {
-          var a = new window.Audio(file);
+          var a = getPlayer();
+          if (!a) throw new Error('no audio element');
+          a.onended = null; a.onerror = null;
+          try { a.pause(); } catch (e0) {}
+          a.src = file;
           curAudio = a;
           var failed = false;
           var fallback = function () {
