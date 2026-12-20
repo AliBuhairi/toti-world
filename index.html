@@ -2,8 +2,9 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<script src="js/diag.js"></script>
 <!-- Safety: the page may only load its own files. No external scripts, fonts, images, frames or network calls. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; form-action 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self' file:; style-src 'self' 'unsafe-inline' file:; img-src 'self' data: file:; media-src 'self' file:; connect-src 'self' file:; worker-src 'self' file:; manifest-src 'self' file:; frame-src 'none'; object-src 'none'; form-action 'none'; base-uri 'self' file:">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#ffe3ef">
 <title>TOTI WORLD – عالم توتي</title>
@@ -11,6 +12,7 @@
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="landscape">
+<div id="boot-status" style="position:fixed;top:0;left:0;right:0;padding:.8rem;font:600 1.6rem/1.4 sans-serif;color:#7a4a2b;background:#ffe9c7;text-align:center;z-index:9999">عالم توتي — جاري التحميل…</div>
 <div id="app" role="main"></div>
 <div id="fx" aria-hidden="true"></div>
 <noscript><p style="font:24px sans-serif;padding:2em">TOTI WORLD needs JavaScript. عالم توتي يحتاج إلى جافاسكربت.</p></noscript>
